@@ -22,7 +22,7 @@ class Ui_AddWorker(object):
     def setupUi(self, AddWorker):
         if not AddWorker.objectName():
             AddWorker.setObjectName(u"AddWorker")
-        AddWorker.resize(723, 720)
+        AddWorker.resize(697, 786)
         self.verticalLayout = QVBoxLayout(AddWorker)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.label = QLabel(AddWorker)
@@ -135,6 +135,17 @@ class Ui_AddWorker(object):
 
         self.verticalLayout.addWidget(self.combo_department)
 
+        self.label_11 = QLabel(AddWorker)
+        self.label_11.setObjectName(u"label_11")
+        self.label_11.setMaximumSize(QSize(16777215, 15))
+
+        self.verticalLayout.addWidget(self.label_11)
+
+        self.lineEdit = QLineEdit(AddWorker)
+        self.lineEdit.setObjectName(u"lineEdit")
+
+        self.verticalLayout.addWidget(self.lineEdit)
+
         self.combo_gender = QComboBox(AddWorker)
         self.combo_gender.addItem("")
         self.combo_gender.addItem("")
@@ -165,6 +176,7 @@ class Ui_AddWorker(object):
         self.label_8.setText(QCoreApplication.translate("AddWorker", u"\u0421\u041d\u0418\u041b\u0421", None))
         self.label_9.setText(QCoreApplication.translate("AddWorker", u"\u0414\u043e\u043b\u0436\u043d\u043e\u0441\u0442\u044c", None))
         self.label_10.setText(QCoreApplication.translate("AddWorker", u"\u041e\u0442\u0434\u0435\u043b", None))
+        self.label_11.setText(QCoreApplication.translate("AddWorker", u"\u041a\u043e\u043b\u0438\u0447\u0435\u0442\u0441\u0432\u043e \u0447\u0430\u0441\u043e\u0432", None))
         self.combo_gender.setItemText(0, QCoreApplication.translate("AddWorker", u"M", None))
         self.combo_gender.setItemText(1, QCoreApplication.translate("AddWorker", u"F", None))
 

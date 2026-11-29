@@ -401,6 +401,22 @@ class SalaryDB:
         finally:
             conn.close()
 
+    def get_workers_for_combo(self):
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            # Берем работников и сортируем по отделу, а внутри отдела — по фамилии
+            cur.execute("""
+                SELECT d.department_name, w.worker_id, w.last_name, w.first_name, w.middle_name
+                FROM workers w
+                LEFT JOIN departments d ON w.department_id = d.department_id
+                WHERE w.status = 'работает'
+                ORDER BY d.department_name, w.last_name
+            """)
+            return cur.fetchall()
+        finally:
+            conn.close()
+
 _salary_db_instance = None
 
 def CreateDatasource():

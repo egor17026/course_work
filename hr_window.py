@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QTableWidgetItem
+from PySide6.QtWidgets import QWidget, QTableWidgetItem, QTreeWidgetItem
 from SalaryDB import CreateDatasource
 from ui_hrwindow import Ui_HRWindow
 from add_worker_window import AddWorkerWindow
@@ -21,33 +21,57 @@ class HRWindow(QWidget):
 
     def load_workers(self):
         workers = self.db.get_all_workers()
-        self.ui.tableWidget.setRowCount(len(workers))
 
-        for row_idx, worker in enumerate(workers):
+        self.ui.treeWidget.clear()
+        self.ui.treeWidget.setHeaderLabels(["ID", "ФИО", "Должность", "Статус"])
+
+        departments = {}
+
+        for worker in workers:
             worker_id, last_name, first_name, middle_name, position, department, status = worker
             fio = f"{last_name} {first_name} {middle_name}"
 
-            self.ui.tableWidget.setItem(row_idx, 0, QTableWidgetItem(str(worker_id)))
-            self.ui.tableWidget.setItem(row_idx, 1, QTableWidgetItem(fio))
-            self.ui.tableWidget.setItem(row_idx, 2, QTableWidgetItem(str(position)))
-            self.ui.tableWidget.setItem(row_idx, 3, QTableWidgetItem(str(department)))
-            self.ui.tableWidget.setItem(row_idx, 4, QTableWidgetItem(str(status)))
+            if department not in departments:
+                departments[department] = []
+            departments[department].append((worker_id, fio, position, status))
+
+        for dept_name, workers_list in departments.items():
+            dept_item = QTreeWidgetItem(self.ui.treeWidget)
+            dept_item.setText(0, dept_name)
+            dept_item.setExpanded(True)
+
+            for w_id, fio, pos, stat in workers_list:
+                worker_item = QTreeWidgetItem(dept_item)
+                worker_item.setText(0, str(w_id))
+                worker_item.setText(1, fio)
+                worker_item.setText(2, pos)
+                worker_item.setText(3, stat)
+
+    def fire_worker_click(self):
+        selected_item = self.ui.treeWidget.currentItem()
+        if not selected_item or selected_item.childCount() > 0:
+            print("Выберите работника, а не отдел!")
+            return
+        worker_id = int(selected_item.text(0))
+        if self.db.request_fire_worker(worker_id):
+            print(f"Запрос на увольнение - {worker_id} отправлен")
+            self.load_workers()
 
     def open_vacation(self):
-        current_row = self.ui.tableWidget.currentRow()
-        if current_row == -1:
+        selected_item = self.ui.treeWidget.currentItem()
+        if not selected_item or selected_item.childCount() > 0:
             print("Выберите работника")
             return
-        worker_id = int(self.ui.tableWidget.item(current_row, 0).text())
-        self.abs_win = AddAbsenceWindow(worker_id) # Без второго аргумента
+        worker_id = int(selected_item.text(0))
+        self.abs_win = AddAbsenceWindow(worker_id)
         self.abs_win.show()
 
     def open_sick(self):
-        current_row = self.ui.tableWidget.currentRow()
-        if current_row == -1:
+        selected_item = self.ui.treeWidget.currentItem()
+        if not selected_item or selected_item.childCount() > 0:
             print("Выберите работника")
             return
-        worker_id = int(self.ui.tableWidget.item(current_row, 0).text())
+        worker_id = int(selected_item.text(0))
         self.abs_win = AddAbsenceWindow(worker_id)
         self.abs_win.show()
 
@@ -55,31 +79,18 @@ class HRWindow(QWidget):
         text = self.ui.line_search.text()
         workers = self.db.search_workers(text)
 
-        self.ui.tableWidget.setRowCount(0)
+        self.ui.treeWidget.clear()
+        self.ui.treeWidget.setHeaderLabels(["ID", "ФИО", "Должность", "Статус"])
 
-        self.ui.tableWidget.setRowCount(len(workers))
-        for row_idx, worker in enumerate(workers):
+        for worker in workers:
             worker_id, last_name, first_name, middle_name, position, department, status = worker
             fio = f"{last_name} {first_name} {middle_name}"
 
-            self.ui.tableWidget.setItem(row_idx, 0, QTableWidgetItem(str(worker_id)))
-            self.ui.tableWidget.setItem(row_idx, 1, QTableWidgetItem(fio))
-            self.ui.tableWidget.setItem(row_idx, 2, QTableWidgetItem(str(position)))
-            self.ui.tableWidget.setItem(row_idx, 3, QTableWidgetItem(str(department)))
-            self.ui.tableWidget.setItem(row_idx, 4, QTableWidgetItem(str(status)))
-
-    def fire_worker_click(self):
-        current_row = self.ui.tableWidget.currentRow()
-        if current_row == -1:
-            print("Выберите работника на увольнение")
-            return
-        worker_id_item = self.ui.tableWidget.item(current_row, 0)
-        if worker_id_item is not None:
-            worker_id = int(worker_id_item.text())
-
-            if self.db.request_fire_worker(worker_id):
-                print(f"Запрос на увольнение работника - {worker_id} отправлен админу")
-                self.load_workers()
+            item = QTreeWidgetItem(self.ui.treeWidget)
+            item.setText(0, str(worker_id))
+            item.setText(1, fio)
+            item.setText(2, str(position))
+            item.setText(3, str(status))
 
     def add_worker_click(self):
         self.add_win = AddWorkerWindow()

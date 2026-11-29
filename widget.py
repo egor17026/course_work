@@ -8,6 +8,7 @@ from registration_window import RegistrationWindow
 from hr_window import HRWindow
 from accountant_window import AccountantWindow
 from hr_menu import HRMenu
+from PySide6.QtCore import QFile, QTextStream
 
 
 class RDB:
@@ -89,6 +90,14 @@ if __name__ == "__main__":
         conn.close()
 
     app = QApplication(sys.argv)
+
+    try:
+        with open("style.qss", "r", encoding="utf-8") as f:
+            app.setStyleSheet(f.read())
+    except Exception as e:
+        print(f"Не удалось загрузить стиль: {e}")
+
+
     widget = Widget()
     widget.show()
     sys.exit(app.exec())
